@@ -1,0 +1,41 @@
+name: Build 3KO Native Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    name: Build APK Native Android (Unity)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-Android-
+
+      - name: Build Unity Android APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 2022.3.20f1
+          targetPlatform: Android
+          androidExportType: androidPackage
+          buildMethod: AndroidApkBuilder.BuildApkFromCI
+          buildName: 3KO_Native_Android
+
+      - name: Upload File APK Siap Install
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3KO_Native_Android_APK
+          path: build/Android
